@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { VENUE_FACILITIES } from '../../data/venue';
 
 // ── Semantic color map matching the CSS --facility-* tokens ──────
@@ -15,7 +15,13 @@ const FACILITY_COLORS = {
   info:     { bg: 'rgba(6,182,212,0.95)',   border: '#22d3ee', glow: 'rgba(6,182,212,0.45)',  emoji: 'ℹ️', label: '#a5f3fc' },
 };
 
-export default function VenueMap({ snapshot, activeRoute, userLocation }) {
+export default function VenueMap({ 
+  snapshot, 
+  activeRoute, 
+  userLocation,
+  initialShowLabels = true,
+  initialShowLegend = true
+}) {
   const mapRef = useRef(null);
   const leafletMap = useRef(null);
   const heatLayerRef = useRef(null);
@@ -23,6 +29,11 @@ export default function VenueMap({ snapshot, activeRoute, userLocation }) {
   const routePolylineRef = useRef(null);
   const clusterCirclesRef = useRef(null);
   const userMarkerRef = useRef(null);
+
+  const [showLabels, setShowLabels] = useState(initialShowLabels);
+  const [showLegend, setShowLegend] = useState(initialShowLegend);
+  const [showSettings, setShowSettings] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
 
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;
@@ -64,13 +75,120 @@ export default function VenueMap({ snapshot, activeRoute, userLocation }) {
       L.polyline([[i, 0], [i, 100]], { color: 'rgba(255,255,255,0.04)', weight: 1 }).addTo(map);
     }
 
-    renderFacilityMarkers(L, map);
+    setMapReady(true);
 
     return () => {
       map.remove();
       leafletMap.current = null;
+      setMapReady(false);
     };
   }, []);
+
+  // ── Render Facility Markers on map ready or label toggle ────────
+  useEffect(() => {
+    if (!mapReady) return;
+    const map = leafletMap.current;
+    const L = window.L;
+    if (!map || !L || !markersGroupRef.current) return;
+
+    markersGroupRef.current.clearLayers();
+
+    VENUE_FACILITIES.forEach(fac => {
+      const theme = FACILITY_COLORS[fac.type] || FACILITY_COLORS['info'];
+
+      let htmlContent = '';
+      let iconSize = [];
+      let iconAnchor = [];
+
+      if (showLabels) {
+        // Detailed labeled badge
+        htmlContent = `
+          <div style="
+            background: ${theme.bg};
+            border: 1.5px solid ${theme.border};
+            box-shadow: 0 3px 12px rgba(0,0,0,0.55), 0 0 14px ${theme.glow};
+            padding: 3px 9px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+            font-weight: 700;
+            font-size: 11px;
+            font-family: Inter, sans-serif;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+          ">
+            <span style="font-size:13px;line-height:1;">${theme.emoji}</span>
+            <span style="color:${theme.label};">${fac.name}</span>
+          </div>
+        `;
+        iconSize = [130, 28];
+        iconAnchor = [65, 14];
+      } else {
+        // Compact circular badge (icon only)
+        htmlContent = `
+          <div style="
+            background: ${theme.bg};
+            border: 2px solid ${theme.border};
+            box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 15px ${theme.glow};
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            line-height: 1;
+          ">
+            <span>${theme.emoji}</span>
+          </div>
+        `;
+        iconSize = [28, 28];
+        iconAnchor = [14, 14];
+      }
+
+      const htmlIcon = L.divIcon({
+        className: 'custom-facility-pin',
+        html: htmlContent,
+        iconSize: iconSize,
+        iconAnchor: iconAnchor,
+      });
+
+      const marker = L.marker([fac.y, fac.x], { icon: htmlIcon });
+
+      marker.bindPopup(`
+        <div style="
+          font-family: Inter, sans-serif;
+          padding: 10px 14px;
+          background: #111827;
+          color: #f8fafc;
+          border-radius: 10px;
+          min-width: 160px;
+          border: 1px solid rgba(255,255,255,0.08);
+        ">
+          <div style="font-size:22px;margin-bottom:6px;">${theme.emoji}</div>
+          <h4 style="font-weight:800;font-size:13px;color:${theme.border};margin:0 0 4px;">${fac.name}</h4>
+          <div style="font-size:11px;color:#94a3b8;">
+            Zone Capacity: <strong style="color:#f1f5f9;">${fac.capacity}</strong>
+          </div>
+          <div style="
+            margin-top:8px;
+            padding:4px 8px;
+            background:rgba(255,255,255,0.06);
+            border-radius:6px;
+            font-size:10px;
+            color:#64748b;
+            text-transform:uppercase;
+            letter-spacing:0.06em;
+          ">${fac.type} facility</div>
+        </div>
+      `);
+
+      marker.addTo(markersGroupRef.current);
+    });
+  }, [mapReady, showLabels]);
 
   // ── Update heatmap and DBSCAN cluster boundaries ──────────────
   useEffect(() => {
@@ -198,71 +316,6 @@ export default function VenueMap({ snapshot, activeRoute, userLocation }) {
     }
   }, [userLocation]);
 
-  // ── Render colored facility badges ────────────────────────────
-  const renderFacilityMarkers = (L, map) => {
-    VENUE_FACILITIES.forEach(fac => {
-      const theme = FACILITY_COLORS[fac.type] || FACILITY_COLORS['info'];
-
-      const htmlIcon = L.divIcon({
-        className: 'custom-facility-pin',
-        html: `
-          <div style="
-            background: ${theme.bg};
-            border: 1.5px solid ${theme.border};
-            box-shadow: 0 3px 12px rgba(0,0,0,0.55), 0 0 14px ${theme.glow};
-            padding: 3px 9px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            color: white;
-            font-weight: 700;
-            font-size: 11px;
-            font-family: Inter, sans-serif;
-            white-space: nowrap;
-            letter-spacing: 0.01em;
-          ">
-            <span style="font-size:13px;line-height:1;">${theme.emoji}</span>
-            <span style="color:${theme.label};">${fac.name}</span>
-          </div>
-        `,
-        iconSize: [130, 28],
-        iconAnchor: [65, 14],
-      });
-
-      const marker = L.marker([fac.y, fac.x], { icon: htmlIcon });
-
-      marker.bindPopup(`
-        <div style="
-          font-family: Inter, sans-serif;
-          padding: 10px 14px;
-          background: #111827;
-          color: #f8fafc;
-          border-radius: 10px;
-          min-width: 160px;
-        ">
-          <div style="font-size:22px;margin-bottom:6px;">${theme.emoji}</div>
-          <h4 style="font-weight:800;font-size:13px;color:${theme.border};margin:0 0 4px;">${fac.name}</h4>
-          <div style="font-size:11px;color:#94a3b8;">
-            Zone Capacity: <strong style="color:#f1f5f9;">${fac.capacity}</strong>
-          </div>
-          <div style="
-            margin-top:8px;
-            padding:4px 8px;
-            background:rgba(255,255,255,0.06);
-            border-radius:6px;
-            font-size:10px;
-            color:#64748b;
-            text-transform:uppercase;
-            letter-spacing:0.06em;
-          ">${fac.type} facility</div>
-        </div>
-      `);
-
-      marker.addTo(markersGroupRef.current);
-    });
-  };
-
   return (
     <div className="relative w-full h-full rounded-2xl overflow-hidden glass-panel border border-white/10">
       {/* Map Canvas */}
@@ -281,50 +334,102 @@ export default function VenueMap({ snapshot, activeRoute, userLocation }) {
         </div>
       </div>
 
-      {/* Bottom-left Legend */}
-      <div className="absolute bottom-3 left-3 z-[1000] glass-panel p-3 rounded-xl border border-white/10 text-[11px] text-slate-300 space-y-2">
-        <div className="font-extrabold text-slate-400 uppercase tracking-wider text-[10px]">Density Legend</div>
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#06b6d4' }} />
-            <span>Low (&lt;40%)</span>
+      {/* Map Settings Overlay Control */}
+      <div className="absolute top-[90px] right-3 z-[1010] flex flex-col items-end">
+        <button
+          onClick={() => setShowSettings(!showSettings)}
+          className="p-2 rounded-lg bg-[#111827]/90 hover:bg-slate-800 border border-white/15 text-slate-200 hover:text-white shadow-lg transition-all flex items-center justify-center pointer-events-auto backdrop-blur-md"
+          title="Map Settings"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.8}
+            stroke="currentColor"
+            className="w-4 h-4"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+          </svg>
+        </button>
+
+        {showSettings && (
+          <div className="mt-2 glass-panel p-3 rounded-xl border border-white/10 text-xs text-slate-300 w-44 shadow-2xl flex flex-col gap-2.5 pointer-events-auto scale-up">
+            <div className="font-extrabold text-[10px] text-slate-400 uppercase tracking-wider">Map Options</div>
+            
+            {/* Toggle Labels */}
+            <label className="flex items-center justify-between cursor-pointer group">
+              <span className="group-hover:text-white transition-colors">Show Labels</span>
+              <input
+                type="checkbox"
+                checked={showLabels}
+                onChange={(e) => setShowLabels(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-white/20 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+              />
+            </label>
+
+            {/* Toggle Legends */}
+            <label className="flex items-center justify-between cursor-pointer group">
+              <span className="group-hover:text-white transition-colors">Show Legends</span>
+              <input
+                type="checkbox"
+                checked={showLegend}
+                onChange={(e) => setShowLegend(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-white/20 bg-slate-900 text-purple-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
+              />
+            </label>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
-            <span>Medium (40–65%)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#f59e0b' }} />
-            <span>High (65–85%)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#f43f5e' }} />
-            <span>Critical (&gt;85%)</span>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Bottom-right: Facility type legend */}
-      <div className="absolute bottom-3 right-3 z-[1000] glass-panel p-3 rounded-xl border border-white/10 text-[10px] space-y-1.5">
-        <div className="font-extrabold text-slate-400 uppercase tracking-wider mb-1">Facilities</div>
-        {[
-          { type: 'stage',    label: 'Stage / Performance' },
-          { type: 'food',     label: 'Food & Drink' },
-          { type: 'restroom', label: 'Restrooms' },
-          { type: 'medical',  label: 'Medical / First Aid' },
-          { type: 'exit',     label: 'Exits & Entrances' },
-          { type: 'merch',    label: 'Merchandise' },
-          { type: 'vip',      label: 'VIP Lounge' },
-        ].map(({ type, label }) => {
-          const t = FACILITY_COLORS[type];
-          return (
-            <div key={type} className="flex items-center gap-2 text-slate-300">
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: t.border }} />
-              <span>{t.emoji} {label}</span>
+      {/* Bottom-left Legend */}
+      {showLegend && (
+        <div className="absolute bottom-3 left-3 z-[1000] glass-panel p-3 rounded-xl border border-white/10 text-[11px] text-slate-300 space-y-2">
+          <div className="font-extrabold text-slate-400 uppercase tracking-wider text-[10px]">Density Legend</div>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#06b6d4' }} />
+              <span>Low (&lt;40%)</span>
             </div>
-          );
-        })}
-      </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#10b981' }} />
+              <span>Medium (40–65%)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#f59e0b' }} />
+              <span>High (65–85%)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: '#f43f5e' }} />
+              <span>Critical (&gt;85%)</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom-right: Facility type legend */}
+      {showLegend && (
+        <div className="absolute bottom-3 right-3 z-[1000] glass-panel p-3 rounded-xl border border-white/10 text-[10px] space-y-1.5">
+          <div className="font-extrabold text-slate-400 uppercase tracking-wider mb-1">Facilities</div>
+          {[
+            { type: 'stage',    label: 'Stage / Performance' },
+            { type: 'food',     label: 'Food & Drink' },
+            { type: 'restroom', label: 'Restrooms' },
+            { type: 'medical',  label: 'Medical / First Aid' },
+            { type: 'exit',     label: 'Exits & Entrances' },
+            { type: 'merch',    label: 'Merchandise' },
+            { type: 'vip',      label: 'VIP Lounge' },
+          ].map(({ type, label }) => {
+            const t = FACILITY_COLORS[type];
+            return (
+              <div key={type} className="flex items-center gap-2 text-slate-300">
+                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: t.border }} />
+                <span>{t.emoji} {label}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
