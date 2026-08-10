@@ -1,0 +1,280 @@
+/* ─── Google Font: Inter ──────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    @apply bg-[#030712] text-slate-100 min-h-screen selection:bg-purple-600 selection:text-white antialiased;
+  }
+}
+
+/* ─── Page Transition System ──────────────────────────────── */
+/* 
+  Wrap each page with .page-transition class.
+  Use .page-enter for mount animations.
+*/
+.page-transition {
+  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Slide from right (for forward navigation) */
+.page-slide-right {
+  animation: slideFromRight 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Slide from left (for back navigation) */
+.page-slide-left {
+  animation: slideFromLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Scale up (for modals and auth panels) */
+.page-scale-up {
+  animation: scaleUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Stagger children fade-in */
+.stagger-children > * {
+  opacity: 0;
+  animation: staggerIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.12s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.19s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.26s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.33s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.40s; }
+
+@keyframes staggerIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Hero text slide up animation */
+.hero-title {
+  animation: heroSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.hero-subtitle {
+  animation: heroSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+.hero-cta {
+  animation: heroSlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+@keyframes heroSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Glassmorphism & Card Tokens ─────────────────────────── */
+.glass-panel {
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel-accent {
+  background: rgba(31, 41, 55, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(139, 92, 246, 0.35);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(139, 92, 246, 0.1);
+}
+
+/* ─── Facility Pin Transitions ────────────────────────────── */
+.custom-facility-pin {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              filter 0.25s ease;
+  cursor: pointer;
+}
+
+.custom-facility-pin:hover {
+  transform: scale(1.18) translateY(-2px);
+  z-index: 1000 !important;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+}
+
+/* ─── Leaflet Map ─────────────────────────────────────────── */
+.leaflet-container {
+  background-color: #080c14 !important;
+  font-family: 'Inter', sans-serif !important;
+  border-radius: 1rem;
+}
+
+.leaflet-control-attribution { display: none !important; }
+
+.leaflet-popup-content-wrapper {
+  background: #111827 !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 12px !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6) !important;
+}
+
+.leaflet-popup-tip-container { display: none !important; }
+
+/* ─── Interactive Element Transitions ─────────────────────── */
+button {
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input, select, textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  border-color: rgba(139, 92, 246, 0.6) !important;
+}
+
+a {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* ─── Button Hover Effects ────────────────────────────────── */
+.btn-primary {
+  @apply px-6 py-3 rounded-xl bg-purple-600 text-white font-bold text-sm;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+}
+.btn-primary:hover {
+  @apply bg-purple-500;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(139, 92, 246, 0.45);
+}
+.btn-primary:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.btn-ghost {
+  @apply px-6 py-3 rounded-xl text-slate-300 font-semibold text-sm border border-white/10;
+  background: rgba(17, 24, 39, 0.7);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-ghost:hover {
+  @apply text-white border-white/25;
+  background: rgba(31, 41, 55, 0.9);
+  transform: translateY(-1px);
+}
+
+/* ─── Ambient Glow Orbs (used in backgrounds) ─────────────── */
+.glow-orb-violet {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  animation: orbPulse 6s ease-in-out infinite alternate;
+}
+
+.glow-orb-cyan {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+  animation: orbPulse 8s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orbPulse {
+  from { transform: scale(1); opacity: 0.7; }
+  to   { transform: scale(1.12); opacity: 1; }
+}
+
+/* ─── Custom Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #030712; }
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+/* ─── Facility Color Badge Tokens ─────────────────────────── */
+:root {
+  --facility-stage:    #8b5cf6;  /* Violet  — Main Stage, Amphitheatre */
+  --facility-food:     #f59e0b;  /* Amber   — Food Courts */
+  --facility-restroom: #0ea5e9;  /* Sky     — Restrooms / Toilets */
+  --facility-medical:  #f43f5e;  /* Rose    — Medical Center / First Aid */
+  --facility-exit:     #10b981;  /* Emerald — Exits / Entrances */
+  --facility-merch:    #a855f7;  /* Purple  — Merchandise Booths */
+  --facility-vip:      #eab308;  /* Gold    — VIP Lounges */
+  --facility-security: #64748b;  /* Slate   — Security Posts */
+  --facility-info:     #06b6d4;  /* Cyan    — Info Points */
+}
+
+/* ─── Pulse Ring Animation ────────────────────────────────── */
+@keyframes pulseRing {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+.pulse-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  animation: pulseRing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
