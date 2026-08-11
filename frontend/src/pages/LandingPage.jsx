@@ -10,31 +10,35 @@ export default function LandingPage({ onExploreEvents, onOrganizerAccess }) {
       <div className="glow-orb-violet w-[300px] h-[300px] bottom-0 left-0 opacity-40" />
 
       {/* Nav */}
-      <nav className="glass-panel sticky top-0 z-50 px-8 py-4 border-b border-white/10 flex items-center justify-between"
+      <nav className="glass-panel sticky top-0 z-50 px-4 md:px-8 py-3.5 md:py-4 border-b border-white/10 flex items-center justify-between select-none"
            style={{ animation: 'pageEnter 0.4s ease both' }}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30 transition-transform hover:scale-110">
-            <Activity className="w-5 h-5 text-white" />
+        <div className="flex items-center gap-2 md:gap-3">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-purple-500/30 transition-transform hover:scale-110 shrink-0">
+            <Activity className="w-4 h-4 md:w-5 md:h-5 text-white" />
           </div>
-          <h1 className="text-xl font-extrabold text-white tracking-tight">
+          <span className="hidden sm:inline-block text-lg md:text-xl font-extrabold text-white tracking-tight">
             Crowd<span className="text-purple-400">Vibe</span>
-          </h1>
+          </span>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-semibold">
+        <div className="flex items-center gap-2 md:gap-3 text-xs font-semibold">
           <button
             onClick={onOrganizerAccess}
-            className="px-4 py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white transition-all flex items-center gap-2 hover:-translate-y-0.5"
+            className="px-3 py-2 md:px-4 md:py-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 md:gap-2 hover:-translate-y-0.5"
+            title="Organizer Portal"
           >
-            <LayoutDashboard className="w-4 h-4 text-purple-400" />
-            <span>Organizer Portal</span>
+            <LayoutDashboard className="w-4 h-4 text-purple-400 shrink-0" />
+            <span className="hidden sm:inline">Organizer Portal</span>
+            <span className="inline sm:hidden">Organizer</span>
           </button>
           <button
             onClick={onExploreEvents}
-            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/30 transition-all flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-purple-500/40 cursor-pointer"
+            className="px-3 py-2 md:px-4 md:py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/30 transition-all flex items-center gap-1.5 md:gap-2 hover:-translate-y-0.5 hover:shadow-purple-500/40 cursor-pointer"
+            title="Browse Events"
           >
-            <span>Browse Events</span>
-            <ArrowRight className="w-4 h-4" />
+            <span className="hidden sm:inline">Browse Events</span>
+            <span className="inline sm:hidden">Browse</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </nav>

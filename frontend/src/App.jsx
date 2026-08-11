@@ -56,7 +56,7 @@ function MainAppContent() {
     setCurrentView(nextView);
   };
 
-  // Sync role view when user logs in
+  // Sync role view when user logs in or redirect to landing on logout
   useEffect(() => {
     if (isAuthenticated && user) {
       if (user.role === 'organizer') {
@@ -64,6 +64,8 @@ function MainAppContent() {
       } else {
         navigateTo('discovery');
       }
+    } else if (!isAuthenticated && currentView !== 'auth' && currentView !== 'landing') {
+      navigateTo('landing');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.role]);
@@ -109,11 +111,13 @@ function MainAppContent() {
   return (
     <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col font-sans antialiased">
       {/* Unified Top Header */}
-      <AppHeader
-        wsStatus={wsStatus}
-        activeScenario={activeScenario}
-        onNavigateHome={() => navigateTo('landing')}
-      />
+      <div className={currentView === 'attendee_live' ? 'hidden md:block' : ''}>
+        <AppHeader
+          wsStatus={wsStatus}
+          activeScenario={activeScenario}
+          onNavigateHome={() => navigateTo('landing')}
+        />
+      </div>
 
       {/* Dynamic View Container */}
       <div className="flex-1 overflow-hidden">
